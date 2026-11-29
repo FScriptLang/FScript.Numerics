@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Keep generated registration documentation consistent on Windows checkouts.
+
 - Support Extensibility SDK 3 with FScript 0.96.1 and independently released language-server integration.
 - Link agent development guidance to the organization Playbook.
 - Make native/FFI permission grants explicit in embedded Numerics hosts and integration tests.

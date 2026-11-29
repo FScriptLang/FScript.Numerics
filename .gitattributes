@@ -1,0 +1,2 @@
+# The generated reference verifier compares canonical LF output byte for byte.
+docs/specs/registration.md text eol=lf
