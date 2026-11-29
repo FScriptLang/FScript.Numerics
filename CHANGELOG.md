@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Link agent development guidance to the organization Playbook.
 - Make native/FFI permission grants explicit in embedded Numerics hosts and integration tests.
 - Upgrade all packages and tooling to .NET 11 and Extensibility 2.0, with FScript 0.94.3 CLI, editor, debugger, and package-loading checks.
 - Update package metadata and future release links for FScriptLang/FScript.Numerics.
