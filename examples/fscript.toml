@@ -1,2 +1,3 @@
 [runtime]
+permissions = ["Native", "Threading"]
 extern-assemblies = ["../src/FScript.Numerics.Extensions/bin/Release/net11.0/FScript.Numerics.Extensions.dll"]

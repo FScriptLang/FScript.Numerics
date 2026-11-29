@@ -9,7 +9,7 @@ Numerical arrays, native linear algebra, statistics, and classical machine learn
 | `FScript.Numerics.Lapack` | Solvers, LU, QR, Cholesky, SVD, symmetric eigen | Numerics, Blas |
 | `FScript.Numerics.Statistics` | Descriptive statistics and seeded distributions | Numerics |
 | `FScript.Numerics.ML` | Scalers, regression, clustering, PCA, metrics | Numerics, Lapack, Statistics |
-| `FScript.Numerics.Extensions` | FScript descriptors, monomorphic schemes, opaque wrappers | All five libraries; Extensibility 2.0.0 |
+| `FScript.Numerics.Extensions` | FScript descriptors, monomorphic schemes, opaque wrappers | All five libraries; Extensibility 3.0.0 |
 
 All packages share version **0.1.0** and require the matching companion versions. The core and numerical modules have no FScript or FSharp.Core dependency. The production extension has no Language or Runtime dependency.
 
@@ -39,17 +39,20 @@ dotnet tool run fscript -- examples/kmeans.fss
 dotnet tool run fscript -- examples/pca.fss
 ```
 
-The tool manifest pins published FScript **0.94.3** for integration. A global installation also works: `fscript examples/pca.fss`. The adjacent [`fscript.toml`](examples/fscript.toml) selects the built provider. VS Code discovers that same file; use **FScript: Select Configuration** if needed. Trust the workspace, build first, and use **FScript: Debug Current Script** to inspect metadata. Large numerical storage stays hidden. Windows may require stopping the server before rebuilding a DLL it has loaded.
+The tool manifest pins published FScript **0.96.1** for integration. A global installation also works: `fscript examples/pca.fss`. Editor integration is checked against the independently released LSP **0.1.0**, pinned in [the server configuration](.config/language-server.json). The adjacent [`fscript.toml`](examples/fscript.toml) selects the built provider. VS Code discovers that same file; use **FScript: Select Configuration** if needed. Trust the workspace, build first, and use **FScript: Debug Current Script** to inspect metadata. Large numerical storage stays hidden. Windows may require stopping the server before rebuilding a DLL it has loaded.
 
 After packages are published, consumers can replace local DLL paths with:
 
 ```toml
+[runtime]
+permissions = ["Native", "Threading"]
+
 [[runtime.packages]]
 name = "FScript.Numerics.Extensions"
 version = "0.1.0"
 ```
 
-The extension aggregates all modules and registers NDArray once. FScript restores one dependency graph into the manifest-local `.fscript` cache. [Compatibility guidance](docs/compatibility.md) explains assembly identity and embedded hosts.
+The extension aggregates all modules and registers NDArray once. Current hosts require the explicit Native grant for provider execution, including managed numerical operations. The regression example also grants `Threading` for its `Task.spawn`/`Task.await` round trip. FScript restores one dependency graph into the manifest-local `.fscript` cache. [Compatibility guidance](docs/compatibility.md) explains assembly identity and embedded hosts.
 
 ## Use from .NET
 

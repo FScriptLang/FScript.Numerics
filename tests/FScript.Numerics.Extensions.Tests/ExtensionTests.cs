@@ -13,9 +13,10 @@ public class ExtensionTests
     private static FSharpList<T> List<T>(IEnumerable<T> values) => ListModule.OfSeq(values);
     private static FSharpFunc<T, U> Fn<T, U>(Func<T, U> function) => FSharpFunc<T, U>.FromConverter(v => function(v));
     private static string Run(string source) => FScript.Language.Pretty.valueToString(ScriptHost.loadSourceWithRegistration(ExtensionBridge.toLanguageRegistrationWithPermissions(FScript.Language.HostPermissions.Native, NumericsExtension.CreateRegistration()), source).LastValue);
-    private static ExternalCallContext Context() => new(
+    private static ExternalCallContext Context(Action? checkRuntime = null) => new(
         Fn<SV, FSharpFunc<SV, SV>>(_ => Fn<SV, SV>(_ => throw new NotSupportedException())),
-        Fn<SV, SV>(_ => throw new NotSupportedException()), Fn<SV, SV>(_ => throw new NotSupportedException()), Fn<Unit, Unit>(_ => null!));
+        Fn<FSharpFunc<CancellationToken, Task<SV>>, SV>(_ => throw new NotSupportedException()),
+        Fn<Unit, Unit>(_ => { checkRuntime?.Invoke(); return null!; }));
     private static SV Invoke(string name, params SV[] arguments) => NumericsExtension.CreateRegistration().Functions.Single(f => f.Name == "NDArray." + name).Impl.Invoke(Context()).Invoke(List(arguments));
 
     [Test]
@@ -47,7 +48,7 @@ public class ExtensionTests
     }
 
     [Test]
-    public void Sdk2_descriptors_are_monomorphic_and_round_trip_through_the_published_host()
+    public void Sdk3_descriptors_are_monomorphic_and_round_trip_through_the_published_host()
     {
         var registration = NumericsProvider.Provide();
         Assert.That(registration.Types.Count(), Is.EqualTo(8));
@@ -67,7 +68,7 @@ public class ExtensionTests
     }
 
     [Test]
-    public void Sdk2_generic_descriptor_cannot_impersonate_a_numerical_value()
+    public void Sdk3_generic_descriptor_cannot_impersonate_a_numerical_value()
     {
         var wrapped = (SV.VHostManaged)NumericsExtension.Wrap(NDArray.FromArray([1, 2]));
         var host = wrapped.Item;
@@ -129,7 +130,7 @@ public class ExtensionTests
             (a = reader a, a = f (), NDArray.contiguous a = a, NDArray.equals a (NDArray.copy a), a.Id = (identity a).Id)
             """), Is.EqualTo("(true, true, true, true, true)"));
         var native = ExtensionBridge.toLanguageRegistrationWithPermissions(FScript.Language.HostPermissions.Native, NumericsExtension.CreateRegistration());
-        var loaded = ScriptHost.loadSourceWithRegistration(native, "export let a = NDArray.ofList [1.0;2.0]\nexport let values = [a;a]\na");
+        var loaded = ScriptHost.loadSourceWithRegistration(native, "[<export>] let a = NDArray.ofList [1.0;2.0]\n[<export>] let values = [a;a]\na");
         var original = (FScript.Language.Value.VHostManaged)loaded.LastValue;
         var values = (FScript.Language.Value.VList)loaded.ExportedValues["values"];
         foreach (var value in values.Item)
@@ -157,6 +158,19 @@ public class ExtensionTests
     }
 
     [Test]
+    public void Synchronous_handlers_honor_sdk3_runtime_checks_without_async_or_worker_callbacks()
+    {
+        var function = NumericsExtension.CreateRegistration().Functions.Single(f => f.Name == "NDArray.ones");
+        var arguments = List(new[] { SV.NewVList(List(new[] { SV.NewVInt(2) })) });
+        var checks = 0;
+        var result = function.Impl.Invoke(Context(() => checks++)).Invoke(arguments);
+        Assert.That(NumericsExtension.Unwrap(result).ToArray(), Is.EqualTo(new[] { 1.0, 1.0 }));
+        Assert.That(checks, Is.EqualTo(2), "The host guard must run before and after numerical execution.");
+        Assert.Throws<OperationCanceledException>(() =>
+            function.Impl.Invoke(Context(() => throw new OperationCanceledException())).Invoke(arguments));
+    }
+
+    [Test]
     public void All_function_schemes_execute_through_published_runtime()
     {
         Assert.That(Run("""
@@ -179,6 +193,10 @@ public class ExtensionTests
     {
         Assert.That(typeof(NDArray).Assembly.GetReferencedAssemblies().Select(a => a.Name), Has.None.StartsWith("FScript").And.None.EqualTo("FSharp.Core"));
         Assert.That(typeof(NumericsExtension).Assembly.GetReferencedAssemblies().Select(a => a.Name), Has.None.EqualTo("FScript.Language").And.None.EqualTo("FScript.Runtime"));
-        Assert.That(typeof(HostTypeDescriptor).Assembly.GetName().Version, Is.EqualTo(new Version(2, 0, 0, 0)));
+        var sdk = typeof(HostTypeDescriptor).Assembly.GetName();
+        Assert.That(sdk.Version, Is.EqualTo(new Version(3, 0, 0, 0)));
+        Assert.That(sdk.GetPublicKeyToken(), Is.Empty);
+        var providerSdk = typeof(NumericsExtension).Assembly.GetReferencedAssemblies().Single(a => a.Name == sdk.Name);
+        Assert.That(providerSdk.Version, Is.EqualTo(sdk.Version), "The provider must be compiled against the host's SDK 3 ABI.");
     }
 }

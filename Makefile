@@ -6,6 +6,7 @@ test: verify-reference
 	python3 .github/scripts/verify_native.py
 	dotnet test FScript.Numerics.slnx -c Release
 	python3 .github/scripts/test_release.py
+	python3 .github/scripts/test_server_distribution.py
 
 smoke-tests: build
 	python3 .github/scripts/native_failure.py

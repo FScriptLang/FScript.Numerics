@@ -1,26 +1,16 @@
-"""Exercise completion/hover/diagnostics in the published VS Code server, not source builds."""
+"""Exercise provider loading and editor analysis in the published independent LSP."""
 from pathlib import Path
 import json
 import os
 import queue
 import subprocess
 import threading
-import urllib.request
-import zipfile
+from server_distribution import acquire_server
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = '0.94.3'
-server = Path(os.environ.get('FSCRIPT_RELEASE_SERVER_DIR', ROOT / '.out' / 'vscode' / VERSION / 'extension' / 'server'))
-if not (server / 'FScript.LanguageServer.dll').exists():
-    assert 'FSCRIPT_RELEASE_SERVER_DIR' not in os.environ, f'Missing server: {server}'
-    archive = ROOT / '.out' / f'fscript-{VERSION}.vsix'
-    archive.parent.mkdir(parents=True, exist_ok=True)
-    if not archive.exists():
-        urllib.request.urlretrieve(f'https://github.com/FScriptLang/FScript/releases/download/{VERSION}/fscript-{VERSION}.vsix', archive)
-    with zipfile.ZipFile(archive) as package:
-        for name in package.namelist():
-            if name.startswith('extension/server/'):
-                package.extract(name, ROOT / '.out' / 'vscode' / VERSION)
+server = (Path(os.environ['FSCRIPT_RELEASE_SERVER_DIR']) if 'FSCRIPT_RELEASE_SERVER_DIR' in os.environ
+          else acquire_server(ROOT))
+assert (server / 'FScript.LanguageServer.dll').is_file(), f'Missing server: {server}'
 
 class Client:
     def __enter__(self):
@@ -109,4 +99,4 @@ with Client() as client:
     assert 'StandardScaler' in hover,hover
     assert client.open((folder / 'private-editor-check.fss').as_uri(),'let m = StandardScaler.fit (NDArray.ones [3;2])\nm.Payload')
     assert client.open((folder / 'invalid-editor-check.fss').as_uri(),'NDArray.ofList [1;2]')
-    print('Published VS Code server: manifest loading, examples, completion, hover, and authoritative diagnostics passed')
+    print('Published independent LSP: SDK provider loading, examples, completion, hover, and authoritative diagnostics passed')

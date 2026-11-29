@@ -36,3 +36,22 @@ The migration is validated on macOS arm64 with .NET SDK 11.0.100, Extensibility
 - Published LSP completion/hover/diagnostics and CLI debugger execution/opaque inspection pass against the restored package environment.
 - The optional compiler comparison builds with .NET 11 and verifies four workloads over 32 seeds, mutation, aliasing, retained failures, and closed-method JIT validity against the sibling FScript checkout.
 - Workflow lint, changelog preflight, and whitespace checks pass. No release tags or package publication are part of this validation.
+
+## SDK 3 and independent language-server validation
+
+Validated on macOS arm64 with .NET SDK 11.0.100, Extensibility 3.0.0,
+FScript Runtime/CLI 0.96.1, and the published independent LanguageServer 0.1.0.
+Earlier platform and performance results above remain historical observations.
+
+- Warning-free Release build; 125 .NET tests, five release-tool tests, and four server-distribution tests pass.
+- SDK 3 ABI identity, published-host provider round trips, synchronous runtime guards, and cancellation propagation are covered.
+- All nine checked-output examples pass using local DLLs and again through isolated restoration of all six package/symbol pairs.
+- Explicit Native and Threading grants enable provider execution and the task round trip; a CLI regression check rejects provider execution without Native.
+- SHA-256, embedded release provenance, engine/SDK dependencies, resource preservation, offline cache reuse, and invalid archive rejection are covered for independent LSP acquisition.
+- Published LSP provider loading, completion, hover, diagnostics, and privacy checks pass with both local DLL and restored package manifests.
+- Published CLI debugger native execution and bounded array/model inspection pass against restored packages.
+- Native hashes/headers, fresh-process missing-native diagnostics, 137-function registration reference, workflow lint, changelog gate, and whitespace checks pass.
+- The optional compiler comparison builds and verifies four workloads over 32 seeds, mutation, aliasing, retained failures, and closed-method JIT validity against the sibling FScript checkout.
+
+The three-platform CI matrix remains the authority for Windows and Linux validation
+of this migration. No release tag or package publication is part of this change.

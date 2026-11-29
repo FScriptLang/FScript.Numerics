@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "magnusopera.fscript": {
-      "version": "0.94.3",
+      "version": "0.96.1",
       "commands": [
         "fscript"
       ]

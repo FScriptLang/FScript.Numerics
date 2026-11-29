@@ -47,6 +47,7 @@ jobs:
       - run: |
           python .github/scripts/changelog.py
           python .github/scripts/test_release.py
+          python .github/scripts/test_server_distribution.py
           python .github/scripts/verify_native.py
           dotnet run --project tools/Reference -c Release -- --check
           python .github/scripts/native_failure.py
