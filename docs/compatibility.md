@@ -1,6 +1,6 @@
 # Versions, loading, and compatibility
 
-All six packages target .NET 11 and share one repository version. Companion project dependencies are packed as exact `[version]` constraints. `FScript.Numerics.Extensions` depends on published MagnusOpera.FScript.Extensibility 3.0.0; numerical libraries have no SDK, FSharp.Core, Language or Runtime dependency. Test tooling alone references Runtime and the published CLI 0.96.1 and independent LSP 0.1.0.
+All six packages target .NET 11 and share one repository version. Companion project dependencies are packed as exact `[version]` constraints. `FScript.Numerics.Extensions` depends on published MagnusOpera.FScript.Extensibility 3.0.1; numerical libraries have no SDK, FSharp.Core, Language or Runtime dependency. Test tooling alone references Runtime and the published CLI 0.97.1 and independent LSP 0.1.2.
 
 SDK 3 has an unsigned assembly identity of `3.0.0.0`. Providers built for SDK 2 must be rebuilt; this provider targets the SDK 3 ABI. All eight numerical descriptors are monomorphic and pass an explicit empty `TypeParameters` list. Generic SDK 3 descriptors cannot impersonate these numerical values.
 

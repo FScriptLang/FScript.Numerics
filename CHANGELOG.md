@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Upgrade to Extensibility 3.0.1 and test with FScript 0.97.1 and LanguageServer 0.1.2 on .NET 11.0.1.
 - Keep generated registration documentation consistent on Windows checkouts.
 
 - Support Extensibility SDK 3 with FScript 0.96.1 and independently released language-server integration.

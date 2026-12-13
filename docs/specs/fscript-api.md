@@ -1,6 +1,6 @@
 # FScript extension and embedding
 
-The production `FScript.Numerics.Extensions` assembly references Extensibility 3.0.0 and the five numerical libraries. It never references Language or Runtime. `[FScriptExternProvider]` marks the zero-argument `NumericsProvider.Provide` method returning `ExtensionRegistration`.
+The production `FScript.Numerics.Extensions` assembly references Extensibility 3.0.1 and the five numerical libraries. It never references Language or Runtime. `[FScriptExternProvider]` marks the zero-argument `NumericsProvider.Provide` method returning `ExtensionRegistration`.
 
 `NumericsExtension.CreateRegistration()` supplies descriptors, no union declarations, and authoritative monomorphic `ExternalFunction` schemes. `NDArray` is nominal and opaque; script literals cannot manufacture it. The aggregate registers each type once, even though every module exchanges NDArray values. See [complete function/type tables](registration.md) and [operation policies](operations.md).
 
@@ -29,7 +29,7 @@ For embedding/load-context guidance and a registration example, see [compatibili
 
 ## Compiler purity and task-sharing contracts
 
-The provider exposes optional BCL-only companion methods understood by FScript 0.84+ (`Pure`) and 0.85+ (thread safety). Extensibility 3.0.0 descriptors explicitly declare empty type-parameter lists for all eight opaque types. The current provider requires an SDK 3-capable host; its published integration baseline is FScript 0.96.1 with independent LSP 0.1.0.
+The provider exposes optional BCL-only companion methods understood by FScript 0.84+ (`Pure`) and 0.85+ (thread safety). Extensibility 3.0.1 descriptors explicitly declare empty type-parameter lists for all eight opaque types. The current provider requires an SDK 3-capable host; its published integration baseline is FScript 0.97.1 with independent LSP 0.1.2.
 
 - `FScriptPureFunctions()` is empty. Arrays can be mutated through shared views; observations depend on storage state. Factories return observable fresh identities. Shape, dtype, index, convergence, and native-loading failures must remain observable, even if their results are unused. Successful numerical arithmetic alone does not establish FScript's strong deterministic, effect-free, successfully terminating `Pure` promise.
 - `FScriptPureTypes()` names the seven fitted/factorization types. Their owned fitted storage cannot be mutated through their public APIs; coefficient/factor access returns copies. Visible snapshots, equality, and formatting are stable after wrapping. This does not make fitting or prediction pure. `NDArray` is deliberately excluded, including read-only broadcast views, which may alias writable storage.
@@ -46,7 +46,7 @@ Typed entry points avoid general function-list lookup, ScriptValue argument list
 
 `FScriptInlineFunctions()` selects only the six small getter/setter adapters. FScript's .NET backend can replace these exact forwarders with direct calls to the checked operations at IL level, without spill locals or an extra adapter frame. The public checked helper retains exception qualification; its EH implementation is not copied. The six checked getter/setter methods use direct try/catch bodies instead of allocating delegate closures. Larger array operations use typed calls without requesting expansion. This deliberately separates transport optimization from kernel optimization; it does not promise inlining of the entire NDArray core getter or removal of bounds/snapshot checks.
 
-The companion contract is additive BCL metadata, leaving the Extensibility 3.0.0 API and 137 interpreter schemes unchanged. It requires an FScript compiler supporting explicit Inline metadata; older compilers ignore unknown companion methods. It does not by itself establish Native AOT support for all Numerics/native dependencies. Use the [comparison](../../benchmarks/FScript.Numerics.CompilerComparison/README.md) to measure SDK, typed, and explicitly expanded calls separately.
+The companion contract is additive BCL metadata, leaving the Extensibility 3.0.1 API and 137 interpreter schemes unchanged. It requires an FScript compiler supporting explicit Inline metadata; older compilers ignore unknown companion methods. It does not by itself establish Native AOT support for all Numerics/native dependencies. Use the [comparison](../../benchmarks/FScript.Numerics.CompilerComparison/README.md) to measure SDK, typed, and explicitly expanded calls separately.
 
 Array unwrapping validates the existing metadata fields in place instead of allocating a new snapshot map for comparison. All nine fields, exact key count, nested dimension lists, descriptor, and payload remain checked on every call. Dtype names use fixed enum literals. This is allocation removal, not memoization or a change to array mutability/purity; views and content mutations remain visible. Tests corrupt every descriptor field and check missing/extra keys and nested dimensions.
 
